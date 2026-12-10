@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hall Ticket - <%= examName?.name || 'Final Exam' %></title>
+  <style>
+    @page { size: A4 portrait; margin: 8mm; }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Malayalam Sangam MN', 'Noto Sans Malayalam', 'Segoe UI', Roboto, Arial, sans-serif;
+      color: #000;
+      margin: 0;
+      padding: 0;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+    .doc {
+      width: 100%;
+      min-height: 264mm;
+      border: 2px solid #000;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-inside: avoid;
+      background: #fff;
+    }
+    .page-break { page-break-after: always; }
+    .header {
+      text-align: center;
+      border-bottom: 2px solid #000;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 19px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #000;
+    }
+    .header p { margin: 2px 0 0; font-size: 11.5px; color: #222; }
+    .badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 16px;
+      background: #000;
+      color: #fff;
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+    .exam-reg-bar {
+      background: #f0f0f0;
+      border: 1.5px solid #000;
+      padding: 8px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+    }
+    .details-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      font-size: 11.5px;
+    }
+    .details-table td {
+      border: 1px solid #000;
+      padding: 4px 8px;
+      vertical-align: middle;
+    }
+    .details-label {
+      width: 17%;
+      background: #f5f5f5;
+      font-weight: 700;
+      color: #111;
+    }
+    .details-val {
+      width: 33%;
+    }
+    .timetable {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 10px;
+      font-size: 11.5px;
+    }
+    .timetable th,
+    .timetable td {
+      border: 1px solid #000;
+      padding: 6.5px 9px;
+      text-align: left;
+    }
+    .timetable th {
+      background: #ececec;
+      font-weight: 700;
+      color: #000;
+      text-transform: uppercase;
+      font-size: 11.5px;
+      letter-spacing: 0.3px;
+    }
+    .bottom-row {
+      display: flex;
+      gap: 14px;
+      align-items: stretch;
+      margin-top: 8px;
+    }
+    .instructions {
+      flex: 1;
+      font-size: 11px;
+      color: #111;
+      background: #f8f8f8;
+      border: 1px solid #000;
+      padding: 8px 11px;
+    }
+    .instructions ul { margin: 4px 0 0 16px; padding: 0; }
+    .instructions li { margin-bottom: 2px; }
+    .qr-box {
+      width: 116px;
+      flex-shrink: 0;
+      border: 1px solid #000;
+      padding: 6px;
+      text-align: center;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .qr-box img {
+      width: 84px;
+      height: 84px;
+      display: block;
+    }
+    .qr-caption {
+      font-size: 8.5px;
+      font-weight: 700;
+      color: #000;
+      margin-top: 4px;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+    .signatures {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 26px;
+      padding-top: 4px;
+      font-size: 11.5px;
+    }
+    .sign-box {
+      min-width: 165px;
+      text-align: center;
+      border-top: 1px solid #000;
+      padding-top: 6px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <% tickets.forEach(function(item, idx) {
+    const st = item.student;
+    const cls = item.classInfo || st.classNumber || {};
+    const fallbackSubjects = cls.classSubjects || [];
+    const fallbackTime = (cls.classTime && cls.classTime.start && cls.classTime.end)
+      ? (cls.classTime.start + ' - ' + cls.classTime.end)
+      : '—';
+
+    const hasCustomTimetable = item.schedule && Array.isArray(item.schedule.timetable) && item.schedule.timetable.length > 0;
+    const paperRows = hasCustomTimetable
+      ? item.schedule.timetable.map(function(row, rIdx) {
+          const subs = (row.subjectIds && row.subjectIds.length > 0)
+            ? row.subjectIds
+            : (row.subjectId ? [row.subjectId] : []);
+          const subNames = subs.map(function(s) { return s.subjectName || 'Subject'; }).join(' & ');
+          const label = (row.paperTitle && row.paperTitle.trim())
+            ? row.paperTitle.trim()
+            : (subNames || ('Paper ' + (rIdx + 1)));
+          return {
+            label: label,
+            date: row.date || 'As per timetable',
+            time: row.time || fallbackTime
+          };
+        })
+      : fallbackSubjects.map(function(sub) {
+          return {
+            label: sub.subjectName || 'Subject',
+            date: 'As per timetable',
+            time: fallbackTime
+          };
+        });
+
+    const instructions = (item.schedule && item.schedule.instructions && item.schedule.instructions.length)
+      ? item.schedule.instructions
+      : [
+          'Bring this Hall Ticket to the exam hall for every paper.',
+          'Report to the exam hall at least 15 minutes before the scheduled time.',
+          'Electronic gadgets and unauthorized materials are strictly prohibited.'
+        ];
+    const dobFormatted = st.dob ? new Date(st.dob).toISOString().slice(0, 10) : '—';
+  %>
+    <div class="doc <%= idx < tickets.length - 1 ? 'page-break' : '' %>">
+      <div>
+        <div class="header">
+          <h1>Al Madrasathul Falahiyya Kalarundi</h1>
+          <p><%= (item.schedule && item.schedule.examCenter) || (examName && examName.examCenter) || 'Falahiyya Madrasa Exam Hall' %></p>
+          <div class="badge">Hall Ticket — <%= (examName && examName.name) || 'Final Exam' %></div>
+        </div>
+
+        <table class="details-table">
+          <tbody>
+            <tr>
+              <td class="details-label">Registration No</td>
+              <td class="details-val"><strong><%= st.regNo %></strong></td>
+              <td class="details-label">Class</td>
+              <td class="details-val"><strong><%= cls.classNumber || 'N/A' %></strong></td>
+            </tr>
+            <tr>
+              <td class="details-label">Student Name</td>
+              <td class="details-val"><strong><%= st.name %></strong></td>
+              <td class="details-label">Roll No</td>
+              <td class="details-val"><strong><%= st.rollNo %></strong></td>
+            </tr>
+            <tr>
+              <td class="details-label">Guardian</td>
+              <td class="details-val"><%= st.guardian || '—' %></td>
+              <td class="details-label">Date of Birth</td>
+              <td class="details-val"><%= dobFormatted %></td>
+            </tr>
+            <tr>
+              <td class="details-label">Place</td>
+              <td class="details-val"><%= st.place || '—' %></td>
+              <td class="details-label">Phone No</td>
+              <td class="details-val"><%= st.mobile || '—' %></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <table class="timetable">
+          <thead>
+            <tr>
+              <th style="width: 42px;">#</th>
+              <th>Subject / Paper</th>
+              <th style="width: 115px;">Exam Date</th>
+              <th style="width: 130px;">Time</th>
+              <th style="width: 115px;">Invigilator Sign</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (paperRows.length === 0) { %>
+              <tr>
+                <td colspan="5" style="text-align: center; color: #555;">No subjects assigned to this exam yet.</td>
+              </tr>
+            <% } else { %>
+              <% paperRows.forEach(function(row, sIdx) { %>
+                <tr>
+                  <td><%= sIdx + 1 %></td>
+                  <td><strong><%= row.label %></strong></td>
+                  <td><%= row.date %></td>
+                  <td><%= row.time %></td>
+                  <td></td>
+                </tr>
+              <% }); %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <div class="bottom-row">
+          <div class="instructions">
+            <strong>Instructions / നിർദ്ദേശങ്ങൾ:</strong>
+            <ul>
+              <% instructions.forEach(function(line) { %>
+                <li><%= line %></li>
+              <% }); %>
+              <li>എല്ലാ പരീക്ഷകൾക്കും ഈ ഹാൾ ടിക്കറ്റ് നിർബന്ധമായും കൊണ്ടുവരേണ്ടതാണ്.</li>
+              <li>പരീക്ഷാ സമയത്തിന് 15 മിനിറ്റ് മുമ്പ് പരീക്ഷാ ഹാളിൽ ഹാജരാകേണ്ടതാണ്.</li>
+              <li>ഇലക്ട്രോണിക് ഉപകരണങ്ങളും അനുവദനീയമല്ലാത്ത വസ്തുക്കളും കർശനമായി നിരോധിച്ചിരിക്കുന്നു.</li>
+            </ul>
+            <div style="margin-top: 7px; padding-top: 6px; border-top: 1px dashed #999; font-weight: 600;">
+              <div>Result Info: Scan the QR code after the exam result is published. The result publishing date will be announced on WhatsApp.</div>
+              <div style="margin-top: 3px;">ഫലപ്രഖ്യാപന വിവരം: പരീക്ഷാ ഫലം പ്രസിദ്ധീകരിച്ചതിന് ശേഷം ഈ QR കോഡ് സ്കാൻ ചെയ്ത് ഫലം പരിശോധിക്കാവുന്നതാണ്. ഫലം പ്രസിദ്ധീകരിക്കുന്ന തീയതി വാട്സ്ആപ്പ് വഴി അറിയിക്കുന്നതാണ്.</div>
+            </div>
+          </div>
+
+          <% if (item.qrDataUrl) { %>
+            <div class="qr-box">
+              <img src="<%= item.qrDataUrl %>" alt="Result QR Code" />
+              <div class="qr-caption">Scan After Result Publish</div>
+            </div>
+          <% } %>
+        </div>
+
+        <div class="signatures">
+          <div class="sign-box">Class Teacher</div>
+          <div class="sign-box">Student Signature</div>
+          <div class="sign-box">Exam Controller</div>
+        </div>
+      </div>
+    </div>
+  <% }); %>
+</body>
+</html>

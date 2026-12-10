@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Result Card - <%= student.regNo %></title>
+  <style>
+    @page { size: A4; margin: 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      color: #000;
+      margin: 0;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .doc {
+      border: 2px solid #000;
+      border-radius: 4px;
+      padding: 20px 24px;
+    }
+    .header {
+      text-align: center;
+      border-bottom: 2px solid #000;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+      text-transform: uppercase;
+      color: #000;
+    }
+    .header p { margin: 3px 0 0; font-size: 12px; color: #333; }
+    .badge {
+      display: inline-block;
+      margin-top: 7px;
+      padding: 4px 14px;
+      background: #000;
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      border-radius: 3px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 20px;
+      margin-bottom: 14px;
+    }
+    .info-item {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px dashed #999;
+      padding-bottom: 4px;
+    }
+    .info-label { font-weight: 600; color: #333; min-width: 105px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px;
+      font-size: 12.5px;
+    }
+    th, td {
+      border: 1px solid #000;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th { background: #efefef; font-weight: 700; color: #000; }
+    .status-pass {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #000;
+      background: #fff;
+      color: #000;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .status-fail {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #000;
+      color: #fff;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .signatures {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 42px;
+      font-size: 12px;
+    }
+    .sign-box {
+      min-width: 150px;
+      text-align: center;
+      border-top: 1px solid #334;
+      padding-top: 5px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="doc">
+    <div class="header">
+      <h1>Al Madrasathul Falahiyya Kalarundi</h1>
+      <p>Official Statement of Marks — <%= (typeof examName !== 'undefined' && examName && examName.name) || 'Exam' %></p>
+      <div class="badge">Student Result Card</div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-item">
+        <span class="info-label">Register No:</span>
+        <strong><%= student.regNo %></strong>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Roll No:</span>
+        <strong><%= student.rollNo %></strong>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Student Name:</span>
+        <strong><%= student.name %></strong>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Class:</span>
+        <strong><%= (student.classNumber && student.classNumber.classNumber) || 'N/A' %></strong>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Guardian:</span>
+        <span><%= student.guardian || '—' %></span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Attendance:</span>
+        <span>
+          <%= attendance ? (attendance.presentDays + ' / ' + attendance.totalDays + ' days') : '—' %>
+        </span>
+      </div>
+      <div class="info-item">
+        <span class="info-label">Class Rank:</span>
+        <strong>
+          <%= (typeof classRank !== 'undefined' && classRank) ? ('#' + classRank + (totalRanked ? (' (of ' + totalRanked + ')') : '')) : '—' %>
+        </strong>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 36px;">#</th>
+          <th>Subject</th>
+          <th>Max Marks</th>
+          <th>Obtained</th>
+          <th>%</th>
+          <th>Grade</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (result.subjects.length === 0) { %>
+          <tr>
+            <td colspan="7" style="text-align: center; color: #666;">No exam marks recorded for this student yet.</td>
+          </tr>
+        <% } else { %>
+          <% result.subjects.forEach(function(sub, i) { %>
+            <tr>
+              <td><%= i + 1 %></td>
+              <td><%= sub.subjectName %></td>
+              <td><%= sub.totalMark %></td>
+              <td><strong><%= sub.obtainedMark %></strong></td>
+              <td><%= sub.percentage %>%</td>
+              <td><%= sub.grade %></td>
+              <td>
+                <span class="<%= sub.passed ? 'status-pass' : 'status-fail' %>">
+                  <%= sub.passed ? 'PASS' : 'FAIL' %>
+                </span>
+              </td>
+            </tr>
+          <% }); %>
+        <% } %>
+      </tbody>
+      <% if (result.subjects.length > 0) { %>
+        <tfoot>
+          <tr>
+            <th colspan="2">Total</th>
+            <th><%= result.totalMax %></th>
+            <th><%= result.totalObtained %></th>
+            <th><%= result.overallPercentage %>%</th>
+            <th><%= result.overallGrade %></th>
+            <th>
+              <span class="<%= result.status === 'PASS' ? 'status-pass' : 'status-fail' %>">
+                <%= result.status %>
+              </span>
+            </th>
+          </tr>
+        </tfoot>
+      <% } %>
+    </table>
+  </div>
+</body>
+</html>

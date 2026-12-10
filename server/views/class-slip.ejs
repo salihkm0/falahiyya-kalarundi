@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Class Slips - <%= classInfo.classNumber %></title>
+  <style>
+    @page { size: A4 portrait; margin: 8mm; }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      color: #000;
+      margin: 0;
+      padding: 0;
+      background: #fff;
+    }
+    .a4-page {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(5, 49mm);
+      gap: 2.5mm;
+    }
+    .page-break {
+      page-break-after: always;
+    }
+    .slip {
+      border: 2px solid #000;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #fff;
+      overflow: hidden;
+    }
+    .slip-header {
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .madrasa-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #000;
+      line-height: 1.15;
+    }
+    .exam-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: #000;
+      margin-top: 1px;
+    }
+    .box-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1.5px solid #000;
+      margin-bottom: 4px;
+    }
+    .box-cell {
+      padding: 3.5px 7px;
+      font-size: 11px;
+    }
+    .box-cell:first-child {
+      border-right: 1.5px solid #000;
+    }
+    .box-row-single {
+      border: 1.5px solid #000;
+      padding: 4.5px 7px;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .box-row-single:last-child {
+      margin-bottom: 0;
+    }
+    .lbl {
+      font-weight: 700;
+      color: #000;
+    }
+    .val {
+      font-weight: 700;
+      color: #000;
+      margin-left: 4px;
+    }
+    .row-name {
+      font-size: 12.5px;
+    }
+    .row-father {
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <%
+    const pageSize = 10;
+    const totalPages = Math.max(1, Math.ceil(students.length / pageSize));
+    for (let p = 0; p < totalPages; p++) {
+      const chunk = students.slice(p * pageSize, (p + 1) * pageSize);
+  %>
+    <div class="a4-page <%= p < totalPages - 1 ? 'page-break' : '' %>">
+      <% chunk.forEach(function(st) { %>
+        <div class="slip">
+          <div class="slip-header">
+            <div class="madrasa-name">Al Madrasathul Falahiyya Kalarundi</div>
+            <div class="exam-name"><%= (examName && examName.name) || 'Final Exam' %></div>
+          </div>
+
+          <div class="box-row-2">
+            <div class="box-cell">
+              <span class="lbl">Class:</span>
+              <span class="val"><%= classInfo.classNumber %></span>
+            </div>
+            <div class="box-cell">
+              <span class="lbl">Reg No:</span>
+              <span class="val"><%= st.regNo %></span>
+            </div>
+          </div>
+
+          <div class="box-row-single row-name">
+            <span class="lbl">Name:</span>
+            <span class="val"><%= st.name %></span>
+          </div>
+
+          <div class="box-row-single row-father">
+            <span class="lbl">Father:</span>
+            <span class="val"><%= st.guardian || '—' %></span>
+          </div>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+</body>
+</html>

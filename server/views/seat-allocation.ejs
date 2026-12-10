@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Exam Seat Allocation - <%= examName?.name || 'Exam' %></title>
+  <style>
+    @page { size: A4 portrait; margin: 10mm; }
+    * {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      color: #000;
+      margin: 0;
+      padding: 0;
+      font-size: 11px;
+      line-height: 1.3;
+    }
+    .hall-page {
+      border: 2px solid #000;
+      padding: 12px 14px;
+      min-height: 268mm;
+      page-break-after: always;
+    }
+    .hall-page:last-child {
+      page-break-after: auto;
+    }
+    .header {
+      text-align: center;
+      border-bottom: 2px solid #000;
+      padding-bottom: 7px;
+      margin-bottom: 10px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 16px;
+      text-transform: uppercase;
+    }
+    .header p {
+      margin: 2px 0 0;
+      font-size: 11px;
+    }
+    .hall-banner {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      background: #000;
+      color: #fff;
+      padding: 5px 10px;
+    }
+    .sides-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    .side-col {
+      border: 1.5px solid #000;
+      padding: 8px;
+    }
+    .side-title {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: #efefef;
+      border-bottom: 1.5px solid #000;
+      padding: 4px;
+      margin: -8px -8px 8px -8px;
+    }
+    .bench-card {
+      border: 1px solid #000;
+      margin-bottom: 6px;
+      padding: 4px 6px;
+    }
+    .bench-card:last-child {
+      margin-bottom: 0;
+    }
+    .bench-head {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #333;
+      border-bottom: 1px dashed #999;
+      padding-bottom: 2px;
+      margin-bottom: 3px;
+    }
+    .bench-seats {
+      display: grid;
+      gap: 4px;
+    }
+    .seat-item {
+      border-right: 1px dashed #bbb;
+      padding-right: 4px;
+    }
+    .seat-item:last-child {
+      border-right: none;
+      padding-right: 0;
+    }
+    .st-name {
+      font-weight: 700;
+      font-size: 10px;
+    }
+    .st-meta {
+      font-size: 9px;
+      color: #222;
+    }
+    .cls-tag {
+      font-weight: 700;
+      border: 1px solid #000;
+      padding: 0 3px;
+      background: #f2f2f2;
+    }
+  </style>
+</head>
+<body>
+  <% allocation.halls.forEach(function(hall) {
+    const gList = hall.girlsBenches || [];
+    const bList = hall.boysBenches || [];
+    const totalSeated =
+      gList.reduce(function(a, b) { return a + b.seats.length; }, 0) +
+      bList.reduce(function(a, b) { return a + b.seats.length; }, 0);
+  %>
+    <div class="hall-page">
+      <div class="header">
+        <h1>Al Madrasathul Falahiyya Kalarundi</h1>
+        <p>Exam Seat Allocation — <%= examName?.name || 'Examination' %></p>
+      </div>
+
+      <div class="hall-banner">
+        <%= hall.name %> &bull; <%= totalSeated %> / <%= hall.totalSeats %> Seats (<%= allocation.seatsPerBench %> per Bench)
+      </div>
+
+      <div class="sides-grid">
+        <!-- GIRLS SIDE (LEFT) -->
+        <div class="side-col">
+          <div class="side-title">Girls Side (<%= gList.reduce(function(a, b) { return a + b.seats.length; }, 0) %>)</div>
+          <% if (gList.length === 0) { %>
+            <div style="text-align: center; color: #666; padding: 12px 0;">No girls assigned</div>
+          <% } else { %>
+            <% gList.forEach(function(bench) { %>
+              <div class="bench-card">
+                <div class="bench-head">Bench #<%= bench.benchNumber %></div>
+                <div class="bench-seats" style="grid-template-columns: repeat(<%= allocation.seatsPerBench %>, 1fr);">
+                  <% for (let s = 0; s < allocation.seatsPerBench; s++) {
+                    const st = bench.seats.find(function(x, idx) {
+                      return (typeof x.seatSlot === 'number' ? x.seatSlot : idx) === s;
+                    });
+                  %>
+                    <div class="seat-item">
+                      <% if (st) { %>
+                        <div class="st-name"><%= st.name %></div>
+                        <div class="st-meta">Reg: <strong><%= st.regNo %></strong> <span class="cls-tag"><%= st.classNumber %></span></div>
+                      <% } else { %>
+                        <div class="st-meta">—</div>
+                      <% } %>
+                    </div>
+                  <% } %>
+                </div>
+              </div>
+            <% }); %>
+          <% } %>
+        </div>
+
+        <!-- BOYS SIDE (RIGHT) -->
+        <div class="side-col">
+          <div class="side-title">Boys Side (<%= bList.reduce(function(a, b) { return a + b.seats.length; }, 0) %>)</div>
+          <% if (bList.length === 0) { %>
+            <div style="text-align: center; color: #666; padding: 12px 0;">No boys assigned</div>
+          <% } else { %>
+            <% bList.forEach(function(bench) { %>
+              <div class="bench-card">
+                <div class="bench-head">Bench #<%= bench.benchNumber %></div>
+                <div class="bench-seats" style="grid-template-columns: repeat(<%= allocation.seatsPerBench %>, 1fr);">
+                  <% for (let s = 0; s < allocation.seatsPerBench; s++) {
+                    const st = bench.seats.find(function(x, idx) {
+                      return (typeof x.seatSlot === 'number' ? x.seatSlot : idx) === s;
+                    });
+                  %>
+                    <div class="seat-item">
+                      <% if (st) { %>
+                        <div class="st-name"><%= st.name %></div>
+                        <div class="st-meta">Reg: <strong><%= st.regNo %></strong> <span class="cls-tag"><%= st.classNumber %></span></div>
+                      <% } else { %>
+                        <div class="st-meta">—</div>
+                      <% } %>
+                    </div>
+                  <% } %>
+                </div>
+              </div>
+            <% }); %>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  <% }); %>
+</body>
+</html>
