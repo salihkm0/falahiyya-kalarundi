@@ -1,4 +1,5 @@
-const API_BASE = '/api';
+const BACKEND_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const API_BASE = BACKEND_URL ? `${BACKEND_URL}/api` : '/api';
 
 export function getToken() {
   return localStorage.getItem('falahiyya_token');
