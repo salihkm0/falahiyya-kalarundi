@@ -9,9 +9,13 @@ const memoryFallback = new Map();
 
 async function initRedis() {
   if (client) return client;
-  const url = process.env.REDIS_URL || 'redis://127.0.0.1:6379';
+  const url = process.env.REDIS_URL;
+  if (!url && (process.env.RENDER || process.env.NODE_ENV === 'production')) {
+    console.log('In-memory cache active (REDIS_URL not set)');
+    return null;
+  }
   client = createClient({
-    url,
+    url: url || 'redis://127.0.0.1:6379',
     socket: {
       reconnectStrategy: (retries) => (retries > 3 ? false : Math.min(retries * 200, 1000)),
     },
