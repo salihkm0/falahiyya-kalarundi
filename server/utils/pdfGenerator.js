@@ -33,7 +33,13 @@ async function getBrowser() {
       .launch({
         headless: true,
         ...(executablePath ? { executablePath } : {}),
-        args: ['--no-sandbox', '--disable-setuid-sandbox'],
+        args: [
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--disable-gpu',
+          '--no-zygote',
+        ],
       })
       .then((browser) => {
         browser.on('disconnected', () => {
