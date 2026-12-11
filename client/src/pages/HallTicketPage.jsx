@@ -140,6 +140,7 @@ export default function HallTicketPage() {
           classInfo={ticketData.student.classNumber}
           examName={ticketData.examName}
           schedule={ticketData.schedule}
+          examController={ticketData.examController}
         />
       )}
     </div>

@@ -25,15 +25,18 @@ async function resolveExamName(examNameId) {
 }
 
 async function fetchHallTicketData(regNo, examNameId) {
-  const student = await Student.findOne({ regNo })
-    .populate({
-      path: 'classNumber',
-      populate: [
-        { path: 'classSubjects', select: 'subjectName' },
-        { path: 'classTeacher', select: 'name mobile' },
-      ],
-    })
-    .lean();
+  const [student, examController] = await Promise.all([
+    Student.findOne({ regNo })
+      .populate({
+        path: 'classNumber',
+        populate: [
+          { path: 'classSubjects', select: 'subjectName' },
+          { path: 'classTeacher', select: 'name mobile signatureUrl' },
+        ],
+      })
+      .lean(),
+    User.findOne({ isExamController: true }).select('name signatureUrl').lean(),
+  ]);
 
   if (!student) return null;
 
@@ -49,7 +52,7 @@ async function fetchHallTicketData(regNo, examNameId) {
       .lean();
   }
 
-  return { student, examName, schedule };
+  return { student, examName, schedule, examController: examController || null };
 }
 
 async function buildExamFilter(examNameId) {
@@ -311,6 +314,7 @@ async function getHallTicketPdf(req, res) {
 
     const pdf = await renderEjsToPdf('hall-ticket', {
       examName: data.examName,
+      examController: data.examController,
       tickets: [
         {
           student: data.student,

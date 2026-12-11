@@ -149,12 +149,25 @@
     .signatures {
       display: flex;
       justify-content: space-between;
-      margin-top: 26px;
+      align-items: flex-end;
+      margin-top: 14px;
       padding-top: 4px;
       font-size: 11.5px;
     }
-    .sign-box {
+    .sign-col {
       min-width: 165px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .sign-img {
+      max-height: 34px;
+      max-width: 140px;
+      object-fit: contain;
+      margin-bottom: 3px;
+    }
+    .sign-box {
+      width: 100%;
       text-align: center;
       border-top: 1px solid #000;
       padding-top: 6px;
@@ -298,9 +311,21 @@
         </div>
 
         <div class="signatures">
-          <div class="sign-box">Class Teacher</div>
-          <div class="sign-box">Student Signature</div>
-          <div class="sign-box">Exam Controller</div>
+          <div class="sign-col">
+            <% if (cls.classTeacher && cls.classTeacher.signatureUrl) { %>
+              <img class="sign-img" src="<%= cls.classTeacher.signatureUrl %>" alt="Class Teacher Sign" />
+            <% } %>
+            <div class="sign-box">Class Teacher</div>
+          </div>
+          <div class="sign-col">
+            <div class="sign-box">Student Signature</div>
+          </div>
+          <div class="sign-col">
+            <% if (typeof examController !== 'undefined' && examController && examController.signatureUrl) { %>
+              <img class="sign-img" src="<%= examController.signatureUrl %>" alt="Exam Controller Sign" />
+            <% } %>
+            <div class="sign-box">Exam Controller</div>
+          </div>
         </div>
       </div>
     </div>

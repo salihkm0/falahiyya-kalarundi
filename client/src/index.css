@@ -1051,14 +1051,29 @@ dialog::backdrop {
 .doc-signatures {
   display: flex;
   justify-content: space-between;
-  margin-top: 2.2rem;
+  align-items: flex-end;
+  margin-top: 1.25rem;
   padding-top: 0.5rem;
   font-size: 0.85rem;
 }
 
-.doc-sign-box {
-  text-align: center;
+.doc-sign-col {
   min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.doc-sign-img {
+  max-height: 36px;
+  max-width: 145px;
+  object-fit: contain;
+  margin-bottom: 0.2rem;
+}
+
+.doc-sign-box {
+  width: 100%;
+  text-align: center;
   border-top: 1px solid #334;
   padding-top: 0.35rem;
   font-weight: 600;

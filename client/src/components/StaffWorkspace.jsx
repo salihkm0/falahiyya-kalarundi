@@ -9,6 +9,8 @@ const EMPTY_STAFF = {
   mobile: '',
   email: '',
   role: 'staff',
+  signatureUrl: '',
+  isExamController: false,
   password: '',
 };
 
@@ -57,6 +59,8 @@ export default function StaffWorkspace({ currentUser, setBanner, onStaffChanged 
       mobile: member.mobile ?? '',
       email: member.email || '',
       role: member.role || 'staff',
+      signatureUrl: member.signatureUrl || '',
+      isExamController: Boolean(member.isExamController),
       password: '',
     });
     dialogRef.current?.showModal();
@@ -72,6 +76,8 @@ export default function StaffWorkspace({ currentUser, setBanner, onStaffChanged 
         mobile: formState.mobile ? String(formState.mobile).trim() : '',
         email: formState.email ? formState.email.trim() : '',
         role: formState.role,
+        signatureUrl: formState.signatureUrl ? formState.signatureUrl.trim() : '',
+        isExamController: Boolean(formState.isExamController),
         ...(formState.password.trim() ? { password: formState.password } : {}),
       };
 
@@ -133,7 +139,7 @@ export default function StaffWorkspace({ currentUser, setBanner, onStaffChanged 
                   <th>Name</th>
                   <th>Role</th>
                   <th>Mobile</th>
-                  <th>Email</th>
+                  <th>Signature</th>
                   <th style={{ width: '130px' }}>Actions</th>
                 </tr>
               </thead>
@@ -147,14 +153,31 @@ export default function StaffWorkspace({ currentUser, setBanner, onStaffChanged 
                 ) : (
                   staff.map((m) => (
                   <tr key={m._id}>
-                    <th>{m.name}</th>
+                    <th>
+                      {m.name}
+                      {m.isExamController && (
+                        <span className="badge badge-primary" style={{ marginLeft: '0.4rem', fontSize: '0.7rem' }}>
+                          Exam Controller
+                        </span>
+                      )}
+                    </th>
                     <td>
                       <span className={`badge ${m.role === 'admin' ? 'badge-primary' : 'badge-neutral'}`}>
                         {m.role}
                       </span>
                     </td>
                     <td>{m.mobile || '—'}</td>
-                    <td>{m.email || '—'}</td>
+                    <td>
+                      {m.signatureUrl ? (
+                        <img
+                          src={m.signatureUrl}
+                          alt={`${m.name} signature`}
+                          style={{ maxHeight: '28px', maxWidth: '90px', objectFit: 'contain', display: 'block' }}
+                        />
+                      ) : (
+                        <span style={{ color: 'var(--text-muted)' }}>—</span>
+                      )}
+                    </td>
                     <td>
                       <div style={{ display: 'flex', gap: '0.35rem' }}>
                         <button
@@ -246,6 +269,39 @@ export default function StaffWorkspace({ currentUser, setBanner, onStaffChanged 
                   placeholder="name@example.com"
                 />
               </div>
+            </div>
+
+            <div className="field">
+              <label htmlFor="stf-sign">Signature Image Link (URL)</label>
+              <input
+                id="stf-sign"
+                type="url"
+                value={formState.signatureUrl}
+                onChange={(e) => setFormState({ ...formState, signatureUrl: e.target.value })}
+                placeholder="https://example.com/signature.png"
+              />
+              {formState.signatureUrl && (
+                <div style={{ marginTop: '0.4rem', padding: '0.4rem', border: '1px dashed var(--border-strong)', borderRadius: '6px', background: '#fff', display: 'inline-block' }}>
+                  <img
+                    src={formState.signatureUrl}
+                    alt="Signature preview"
+                    style={{ maxHeight: '42px', maxWidth: '160px', objectFit: 'contain', display: 'block' }}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="field" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <input
+                id="stf-controller"
+                type="checkbox"
+                checked={formState.isExamController}
+                onChange={(e) => setFormState({ ...formState, isExamController: e.target.checked })}
+                style={{ width: 'auto' }}
+              />
+              <label htmlFor="stf-controller" style={{ margin: 0, cursor: 'pointer', fontWeight: 600 }}>
+                Set as Exam Controller (signature appears on Hall Tickets)
+              </label>
             </div>
 
             <div className="field" style={{ marginBlockEnd: 0 }}>

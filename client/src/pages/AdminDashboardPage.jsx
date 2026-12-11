@@ -1371,6 +1371,7 @@ export default function AdminDashboardPage({ user, onLogout }) {
                   classInfo={singleTicket.student.classNumber}
                   examName={singleTicket.examName}
                   schedule={singleTicket.schedule}
+                  examController={singleTicket.examController}
                   examRegNo={singleTicket.examRegNo}
                   qrDataUrl={singleTicket.qrDataUrl}
                 />
@@ -1385,6 +1386,7 @@ export default function AdminDashboardPage({ user, onLogout }) {
                         classInfo={bulkTickets.classInfo}
                         examName={bulkTickets.examName}
                         schedule={bulkTickets.schedule}
+                        examController={bulkTickets.examController}
                         pageBreak={idx < bulkTickets.students.length - 1}
                       />
                     </div>

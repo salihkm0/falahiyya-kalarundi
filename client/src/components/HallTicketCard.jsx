@@ -6,6 +6,7 @@ export default function HallTicketCard({
   classInfo,
   examName,
   schedule,
+  examController,
   examRegNo,
   qrDataUrl: initialQr,
   pageBreak = false,
@@ -189,9 +190,21 @@ export default function HallTicketCard({
         </div>
 
         <div className="doc-signatures">
-          <div className="doc-sign-box">Class Teacher</div>
-          <div className="doc-sign-box">Student Signature</div>
-          <div className="doc-sign-box">Exam Controller</div>
+          <div className="doc-sign-col">
+            {cls?.classTeacher?.signatureUrl && (
+              <img className="doc-sign-img" src={cls.classTeacher.signatureUrl} alt="Class Teacher Sign" />
+            )}
+            <div className="doc-sign-box">Class Teacher</div>
+          </div>
+          <div className="doc-sign-col">
+            <div className="doc-sign-box">Student Signature</div>
+          </div>
+          <div className="doc-sign-col">
+            {examController?.signatureUrl && (
+              <img className="doc-sign-img" src={examController.signatureUrl} alt="Exam Controller Sign" />
+            )}
+            <div className="doc-sign-box">Exam Controller</div>
+          </div>
         </div>
       </div>
     </article>

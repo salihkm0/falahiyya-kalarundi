@@ -463,10 +463,13 @@ async function promoteStudents(req, res) {
 }
 
 async function fetchBulkHallTicketData(classId, examNameId) {
-  const cls = await Class.findById(classId)
-    .populate('classTeacher', 'name mobile')
-    .populate('classSubjects', 'subjectName')
-    .lean();
+  const [cls, examController] = await Promise.all([
+    Class.findById(classId)
+      .populate('classTeacher', 'name mobile signatureUrl')
+      .populate('classSubjects', 'subjectName')
+      .lean(),
+    User.findOne({ isExamController: true }).select('name signatureUrl').lean(),
+  ]);
   if (!cls) return null;
 
   const students = await Student.find({ classNumber: classId })
@@ -494,6 +497,7 @@ async function fetchBulkHallTicketData(classId, examNameId) {
     examName: examName || { name: 'Final Exam' },
     schedule,
     students,
+    examController: examController || null,
   };
 }
 
@@ -551,6 +555,7 @@ async function getBulkHallTicketsPdf(req, res) {
 
     const pdf = await renderEjsToPdf('hall-ticket', {
       examName: data.examName,
+      examController: data.examController,
       tickets,
     });
 
@@ -907,7 +912,9 @@ async function getStaffList(req, res) {
   try {
     const cached = await cacheGet('staff');
     if (cached) return res.json(cached);
-    const staff = await User.find({}, 'name email mobile role createdAt').sort({ name: 1 }).lean();
+    const staff = await User.find({}, 'name email mobile role signatureUrl isExamController createdAt')
+      .sort({ name: 1 })
+      .lean();
     await cacheSet('staff', staff, 300);
     res.json(staff);
   } catch {
@@ -917,7 +924,7 @@ async function getStaffList(req, res) {
 
 async function createStaff(req, res) {
   try {
-    const { name, email, mobile, password, role } = req.body;
+    const { name, email, mobile, password, role, signatureUrl, isExamController } = req.body;
     if (!name || !password) {
       return res.status(400).json({
         message: 'Name and password are required',
@@ -927,6 +934,8 @@ async function createStaff(req, res) {
     const cleanEmail = email ? String(email).trim().toLowerCase() : undefined;
     const digits = mobile ? String(mobile).replace(/\D/g, '') : '';
     const cleanMobile = digits ? Number(digits) : undefined;
+    const cleanSignatureUrl = signatureUrl ? String(signatureUrl).trim() : '';
+    const markController = Boolean(isExamController);
 
     if (cleanEmail) {
       const dupEmail = await User.findOne({ email: cleanEmail }).lean();
@@ -937,6 +946,10 @@ async function createStaff(req, res) {
       if (dupMobile) return res.status(409).json({ message: 'Mobile number is already registered' });
     }
 
+    if (markController) {
+      await User.updateMany({ isExamController: true }, { isExamController: false });
+    }
+
     const hashedPassword = await bcrypt.hash(String(password), 10);
     const created = await User.create({
       name: String(name).trim(),
@@ -944,6 +957,8 @@ async function createStaff(req, res) {
       ...(cleanMobile ? { mobile: cleanMobile } : {}),
       password: hashedPassword,
       role: role === 'admin' ? 'admin' : 'staff',
+      signatureUrl: cleanSignatureUrl,
+      isExamController: markController,
     });
 
     await cacheDel('staff');
@@ -953,6 +968,8 @@ async function createStaff(req, res) {
       email: created.email,
       mobile: created.mobile,
       role: created.role,
+      signatureUrl: created.signatureUrl,
+      isExamController: created.isExamController,
       createdAt: created.createdAt,
     });
   } catch (err) {
@@ -967,7 +984,7 @@ async function updateStaff(req, res) {
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ message: 'Invalid staff ID' });
     }
-    const { name, email, mobile, password, role } = req.body;
+    const { name, email, mobile, password, role, signatureUrl, isExamController } = req.body;
     if (!name) {
       return res.status(400).json({ message: 'Name is required' });
     }
@@ -975,6 +992,8 @@ async function updateStaff(req, res) {
     const cleanEmail = email ? String(email).trim().toLowerCase() : undefined;
     const digits = mobile ? String(mobile).replace(/\D/g, '') : '';
     const cleanMobile = digits ? Number(digits) : undefined;
+    const cleanSignatureUrl = signatureUrl !== undefined ? String(signatureUrl).trim() : undefined;
+    const markController = isExamController !== undefined ? Boolean(isExamController) : undefined;
 
     if (cleanEmail) {
       const dupEmail = await User.findOne({ email: cleanEmail, _id: { $ne: id } }).lean();
@@ -985,18 +1004,24 @@ async function updateStaff(req, res) {
       if (dupMobile) return res.status(409).json({ message: 'Mobile number is already in use' });
     }
 
+    if (markController) {
+      await User.updateMany({ _id: { $ne: id }, isExamController: true }, { isExamController: false });
+    }
+
     const updateDoc = {
       name: String(name).trim(),
       email: cleanEmail || undefined,
       mobile: cleanMobile || undefined,
       role: role === 'admin' ? 'admin' : 'staff',
+      ...(cleanSignatureUrl !== undefined ? { signatureUrl: cleanSignatureUrl } : {}),
+      ...(markController !== undefined ? { isExamController: markController } : {}),
     };
     if (password && String(password).trim()) {
       updateDoc.password = await bcrypt.hash(String(password), 10);
     }
 
     const updated = await User.findByIdAndUpdate(id, updateDoc, { new: true })
-      .select('name email mobile role createdAt')
+      .select('name email mobile role signatureUrl isExamController createdAt')
       .lean();
     if (!updated) return res.status(404).json({ message: 'Staff member not found' });
     await cacheDel('staff');
