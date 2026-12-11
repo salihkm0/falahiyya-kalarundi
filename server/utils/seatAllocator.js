@@ -15,7 +15,8 @@ function buildBenchesForPool(poolStudents, seatsPerBench, noAdjacentSet, benchCa
     queues.get(cid).push(st);
   }
 
-  const B = benchCap > 0 ? benchCap : Math.ceil(N / seatsPerBench);
+  const rawB = benchCap > 0 ? benchCap : Math.ceil(N / seatsPerBench);
+  const B = seatsPerBench >= 2 && N <= rawB * 2 ? Math.min(rawB, Math.ceil(N / 2)) : rawB;
   const base = Math.floor(N / B);
   const rem = N % B;
 
