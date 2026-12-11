@@ -1380,7 +1380,7 @@ export default function AdminDashboardPage({ user, onLogout }) {
               {bulkTickets && (
                 <div>
                   {bulkTickets.students.map((st, idx) => (
-                    <div key={st._id} style={{ marginBottom: '1.5rem' }}>
+                    <div key={st._id} className="bulk-ticket-wrap">
                       <HallTicketCard
                         student={st}
                         classInfo={bulkTickets.classInfo}

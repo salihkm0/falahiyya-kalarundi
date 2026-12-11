@@ -1246,28 +1246,90 @@ dialog::backdrop {
   }
 }
 
+.bulk-ticket-wrap {
+  margin-bottom: 1.5rem;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 8mm;
+}
+
 @media print {
-  body {
+  body,
+  .admin-layout,
+  .admin-main,
+  .admin-workspace {
+    background: #fff !important;
+    color: #000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+  .bulk-ticket-wrap {
+    margin-bottom: 0 !important;
+  }
+  .bw-doc,
+  .bw-doc *,
+  .official-doc-a4 {
+    color: #000 !important;
+    border-color: #000 !important;
+  }
+  .bw-doc,
+  .bw-exam-reg-bar,
+  .bw-label,
+  .bw-timetable th,
+  .bw-instructions,
+  .bw-qr-box,
+  .doc-sheet {
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+  .official-header.bw-header h2 {
+    color: #000 !important;
+  }
+  .official-doc-badge.bw-badge {
+    background: #fff !important;
+    color: #000 !important;
+    border: 1.5px solid #000 !important;
+  }
   .official-doc-a4 {
     min-height: auto !important;
-    padding: 0.65rem 0.95rem !important;
+    padding: 0.45rem 0.75rem !important;
     break-inside: avoid;
     page-break-inside: avoid;
   }
+  .official-doc-a4 .official-header {
+    padding-bottom: 0.3rem !important;
+    margin-bottom: 0.35rem !important;
+  }
+  .official-doc-a4 .official-header h2 {
+    font-size: 1.25rem !important;
+  }
+  .official-doc-a4 .doc-table {
+    margin: 0.25rem 0 0.35rem !important;
+    font-size: 0.74rem !important;
+  }
   .official-doc-a4 .doc-table th,
   .official-doc-a4 .doc-table td {
-    padding: 0.2rem 0.45rem !important;
+    padding: 0.16rem 0.4rem !important;
   }
   .official-doc-a4 .bw-instructions {
-    padding: 0.45rem 0.7rem !important;
-    font-size: 0.74rem !important;
-    line-height: 1.32 !important;
+    padding: 0.35rem 0.55rem !important;
+    font-size: 0.7rem !important;
+    line-height: 1.25 !important;
+  }
+  .official-doc-a4 .bw-qr-box img {
+    width: 78px !important;
+    height: 78px !important;
   }
   .official-doc-a4 .doc-signatures {
-    margin-top: 0.65rem !important;
+    margin-top: 0.45rem !important;
+    font-size: 0.78rem !important;
+  }
+  .official-doc-a4 .doc-sign-img {
+    max-height: 26px !important;
   }
   body::after {
     content: '';
