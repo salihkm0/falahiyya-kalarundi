@@ -291,13 +291,13 @@ export default function StaffWorkspace({ currentUser, setBanner, onStaffChanged 
               )}
             </div>
 
-            <div className="field" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <div className="field" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '0.5rem' }}>
               <input
                 id="stf-controller"
                 type="checkbox"
                 checked={formState.isExamController}
                 onChange={(e) => setFormState({ ...formState, isExamController: e.target.checked })}
-                style={{ width: 'auto' }}
+                style={{ width: 'auto', margin: 0 }}
               />
               <label htmlFor="stf-controller" style={{ margin: 0, cursor: 'pointer', fontWeight: 600 }}>
                 Set as Exam Controller (signature appears on Hall Tickets)
