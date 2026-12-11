@@ -1,4 +1,9 @@
-const { createClient } = require('redis');
+let createClient = null;
+try {
+  ({ createClient } = require('redis'));
+} catch {
+  createClient = null;
+}
 
 const PREFIX = 'falahiyya:';
 const DEFAULT_TTL = 120; // seconds
@@ -9,6 +14,10 @@ const memoryFallback = new Map();
 
 async function initRedis() {
   if (client) return client;
+  if (!createClient) {
+    console.log('In-memory cache active (redis package not available)');
+    return null;
+  }
   const url = process.env.REDIS_URL;
   if (!url && (process.env.RENDER || process.env.NODE_ENV === 'production')) {
     console.log('In-memory cache active (REDIS_URL not set)');
